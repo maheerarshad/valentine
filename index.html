@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Valentine?</title>
+  <style>
+    :root { --bg1:#ffdde1; --bg2:#ee9ca7; --card:#ffffffcc; --text:#2b2b2b; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center;
+      background: radial-gradient(circle at top, var(--bg1), var(--bg2));
+      overflow: hidden;
+    }
+    .card {
+      width: min(560px, 92vw);
+      background: var(--card);
+      border-radius: 24px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0,0,0,.15);
+    }
+    h1 { margin: 0 0 10px; font-size: clamp(26px, 4vw, 38px); color: var(--text); }
+    p  { margin: 0 0 18px; font-size: 16px; opacity: .9; }
+    .heart {
+      font-size: 46px;
+      animation: float 2s ease-in-out infinite;
+      margin-bottom: 8px;
+    }
+    @keyframes float {
+      0%,100% { transform: translateY(0) }
+      50% { transform: translateY(-10px) }
+    }
+    .btns { display: flex; gap: 12px; justify-content: center; margin-top: 14px; }
+    button {
+      border: 0; padding: 12px 18px; border-radius: 999px; cursor: pointer;
+      font-weight: 700; font-size: 16px;
+    }
+    #yes { background: #ff3d6a; color: white; }
+    #no  { background: white; color: #ff3d6a; position: relative; }
+    .msg {
+      margin-top: 16px;
+      font-size: 18px;
+      font-weight: 700;
+      min-height: 28px;
+    }
+    .sparkle {
+      position: fixed;
+      pointer-events: none;
+      font-size: 18px;
+      animation: pop 900ms ease forwards;
+    }
+    @keyframes pop {
+      0% { transform: scale(.6); opacity: 0; }
+      15% { opacity: 1; }
+      100% { transform: translateY(-80px) scale(1.2); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="heart">💘</div>
+    <h1>Will you be my Valentine, Usman?</h1>
+    <p>I promise snacks.</p>
+
+    <div class="btns">
+      <button id="yes">Yes 💖</button>
+      <button id="no">No 🙃</button>
+    </div>
+
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <script>
+    const yesBtn = document.getElementById("yes");
+    const noBtn  = document.getElementById("no");
+    const msg    = document.getElementById("msg");
+  
+    let chaosLevel = 0;
+    let chaosActive = false;
+  
+    function sparkle(x, y, emoji) {
+      const s = document.createElement("div");
+      s.className = "sparkle";
+      s.textContent = emoji;
+      s.style.left = x + "px";
+      s.style.top  = y + "px";
+      document.body.appendChild(s);
+      setTimeout(() => s.remove(), 900);
+    }
+  
+    yesBtn.onclick = () => {
+      msg.textContent = "YAY 💞 Valentine secured.";
+      const r = yesBtn.getBoundingClientRect();
+      for (let i = 0; i < 12; i++) {
+        sparkle(
+          r.left + Math.random() * r.width,
+          r.top + Math.random() * r.height,
+          ["💖","✨","💘","🥰"][Math.floor(Math.random()*4)]
+        );
+      }
+      noBtn.disabled = true;
+      yesBtn.textContent = "Locked in ✅";
+    };
+  
+    function moveNo() {
+      chaosLevel++;
+  
+      const padding = 12;
+      const maxX = window.innerWidth  - noBtn.offsetWidth  - padding;
+      const maxY = window.innerHeight - noBtn.offsetHeight - padding;
+  
+      const x = Math.random() * maxX;
+      const y = Math.random() * maxY;
+  
+      noBtn.style.position = "fixed";
+      noBtn.style.left = Math.max(padding, x) + "px";
+      noBtn.style.top  = Math.max(padding, y) + "px";
+  
+      const lines = [
+        "NOPE 💨",
+        "TRY AGAIN 😭",
+        "ABSOLUTELY NOT 😼",
+        "YOU WISH 💅",
+        "BE SERIOUS 😐",
+        "THIS IS GETTING EMBARRASSING 🫠"
+      ];
+  
+      msg.textContent = lines[Math.min(chaosLevel, lines.length - 1)];
+    }
+  
+    // First click = activate chaos
+    noBtn.addEventListener("click", () => {
+      if (!chaosActive) {
+        chaosActive = true;
+        msg.textContent = "…did you just try to click no? 👀";
+        setTimeout(moveNo, 250);
+      } else {
+        moveNo();
+      }
+    });
+  
+    // After chaos is active, hovering ALSO triggers escape
+    noBtn.addEventListener("mouseenter", () => {
+      if (chaosActive) moveNo();
+    });
+  </script>
+    
+</body>
+</html>
